@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Product Detail</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&family=Noto+Sans+KR:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --black: #1a1a1a;
+            --white: #ffffff;
+            --pink: #f0b8c8;
+            --light-pink: #fdf0f4;
+            --mid-pink: #dfa0b8;
+            --gray: #999;
+            --light-gray: #f6f6f6;
+            --border: #ebebeb;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background: var(--white);
+            color: var(--black);
+            max-width: 480px;
+            margin: 0 auto;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 0 20px;
+            height: 52px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-back {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--black);
+            width: 32px;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-logo {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 15px;
+            letter-spacing: 4px;
+            font-weight: 400;
+            color: var(--black);
+        }
+
+        .lang-toggle {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .lang-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--gray);
+            padding: 4px 5px;
+            font-size: 10px;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 1.5px;
+            font-weight: 400;
+            transition: color 0.2s;
+        }
+
+        .lang-btn.active {
+            color: var(--black);
+            border-bottom: 1px solid var(--black);
+        }
+
+        .lang-sep {
+            color: #ddd;
+            font-size: 10px;
+        }
+
+        /* ── SLIDER ── */
+        .slider-container {
+            margin-top: 52px;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            background: var(--light-gray);
+            user-select: none;
+            cursor: grab;
+        }
+
+        .slider-container:active {
+            cursor: grabbing;
+        }
+
+        .slider-track {
+            display: flex;
+            height: 100%;
+            transition: transform 0.38s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            will-change: transform;
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .slide:nth-child(1) { background: linear-gradient(160deg, #fdeef4 0%, #f5cfe0 100%); }
+        .slide:nth-child(2) { background: linear-gradient(160deg, #f8f4f4 0%, #ede4e8 100%); }
+        .slide:nth-child(3) { background: linear-gradient(160deg, #f2f2f2 0%, #e6e6e6 100%); }
+        .slide:nth-child(4) { background: linear-gradient(160deg, #fdf5f8 0%, #f0dde7 100%); }
+        .slide:nth-child(5) { background: linear-gradient(160deg, #f9f4f5 0%, #ede0e4 100%); }
+
+        .slide-label {
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .slide-label .img-icon {
+            width: 48px;
+            height: 48px;
+            border: 1.5px solid rgba(0,0,0,0.12);
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .slide-label .img-icon svg {
+            opacity: 0.2;
+        }
+
+        .slide-label span {
+            font-size: 9px;
+            letter-spacing: 3px;
+            color: rgba(0,0,0,0.25);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .wishlist-btn {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 38px;
+            height: 38px;
+            background: rgba(255, 255, 255, 0.88);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 17px;
+            transition: all 0.2s;
+            border: none;
+            color: var(--black);
+            backdrop-filter: blur(4px);
+        }
+
+        .wishlist-btn.liked { color: #e05577; }
+
+        /* Dots */
+        .slider-dots {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.45);
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .dot.active {
+            background: rgba(255, 255, 255, 0.95);
+            width: 18px;
+            border-radius: 3px;
+        }
+
+        .slide-counter {
+            position: absolute;
+            bottom: 14px;
+            right: 14px;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.75);
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 1.5px;
+        }
+
+        /* ── PRODUCT INFO ── */
+        .product-info {
+            padding: 22px 20px 0;
+        }
+
+        .brand-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 10px;
+            letter-spacing: 5px;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .product-name-ko {
+            font-size: 17px;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+            line-height: 1.4;
+            margin-bottom: 3px;
+        }
+
+        .product-name-en {
+            font-size: 11px;
+            color: var(--gray);
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 1.5px;
+            font-weight: 300;
+            margin-bottom: 14px;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .price-original {
+            font-size: 12px;
+            color: #bbb;
+            text-decoration: line-through;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .price-badge {
+            font-size: 10px;
+            color: var(--white);
+            background: #e05577;
+            padding: 2px 6px;
+            letter-spacing: 0.5px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .price-main {
+            font-size: 20px;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border);
+            margin: 22px 0;
+        }
+
+        /* Option Label */
+        .option-label {
+            font-size: 9px;
+            letter-spacing: 2.5px;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-bottom: 11px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Color Options */
+        .color-section { margin-bottom: 22px; }
+
+        .color-options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .color-circle {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .color-option.selected .color-circle::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1.5px solid var(--black);
+        }
+
+        .color-name {
+            font-size: 8px;
+            color: var(--gray);
+            letter-spacing: 1px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .color-option.selected .color-name {
+            color: var(--black);
+        }
+
+        /* Size Options */
+        .size-section { margin-bottom: 6px; }
+
+        .size-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 11px;
+        }
+
+        .size-guide-link {
+            font-size: 10px;
+            color: var(--gray);
+            text-decoration: underline;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .size-options {
+            display: flex;
+            gap: 7px;
+        }
+
+        .size-btn {
+            flex: 1;
+            padding: 13px 6px;
+            border: 1px solid var(--border);
+            background: var(--white);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+            color: var(--black);
+        }
+
+        .size-btn:hover:not(:disabled) { border-color: var(--black); }
+
+        .size-btn.selected {
+            background: var(--black);
+            color: var(--white);
+            border-color: var(--black);
+        }
+
+        .size-btn:disabled {
+            color: #ccc;
+            cursor: not-allowed;
+            text-decoration: line-through;
+        }
+
+        /* ── STICKY BUTTONS ── */
+        .action-buttons {
+            position: sticky;
+            bottom: 0;
+            background: var(--white);
+            display: flex;
+            gap: 8px;
+            padding: 14px 20px 18px;
+            border-top: 1px solid var(--border);
+            z-index: 90;
+        }
+
+        .cart-btn {
+            flex: 1;
+            padding: 15px 10px;
+            border: 1.5px solid var(--black);
+            background: var(--white);
+            color: var(--black);
+            font-size: 11px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 400;
+            transition: background 0.2s;
+        }
+
+        .cart-btn:hover { background: var(--light-gray); }
+
+        .buy-btn {
+            flex: 1.6;
+            padding: 15px 10px;
+            border: none;
+            background: var(--black);
+            color: var(--white);
+            font-size: 11px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 400;
+            transition: background 0.2s;
+        }
+
+        .buy-btn:hover { background: #333; }
+
+        /* ── DETAIL SECTION ── */
+        .detail-section { background: var(--white); }
+
+        .detail-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 52px;
+            background: var(--white);
+            z-index: 80;
+        }
+
+        .detail-tab {
+            flex: 1;
+            padding: 15px 4px;
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--gray);
+            cursor: pointer;
+            border-bottom: 1.5px solid transparent;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+        }
+
+        .detail-tab.active {
+            color: var(--black);
+            border-bottom-color: var(--black);
+        }
+
+        /* Detail Images */
+        .detail-image-item {
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-image-item:nth-child(1) { background: linear-gradient(180deg, #fdf0f5, #f5d5e5); }
+        .detail-image-item:nth-child(2) { background: linear-gradient(180deg, #f6f6f6, #ebebeb); }
+        .detail-image-item:nth-child(3) { background: linear-gradient(180deg, #fdeef4, #f2d5e4); }
+        .detail-image-item:nth-child(4) { background: linear-gradient(180deg, #f8f8f8, #f0f0f0); }
+
+        .detail-placeholder {
+            text-align: center;
+            color: rgba(0,0,0,0.15);
+            pointer-events: none;
+        }
+
+        .detail-placeholder .d-icon {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(0,0,0,0.1);
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-placeholder span {
+            font-size: 9px;
+            letter-spacing: 3px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Description */
+        .product-desc {
+            padding: 32px 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .section-label {
+            font-size: 9px;
+            letter-spacing: 3px;
+            font-family: 'Inter', sans-serif;
+            color: var(--black);
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .desc-text {
+            font-size: 13px;
+            line-height: 2;
+            color: #666;
+            font-weight: 300;
+        }
+
+        /* Info Table */
+        .info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 6px;
+            font-size: 12px;
+        }
+
+        .info-table td {
+            padding: 11px 0;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+            line-height: 1.5;
+        }
+
+        .info-table td:first-child {
+            color: var(--gray);
+            width: 80px;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Size Chart */
+        .size-chart-section {
+            padding: 32px 20px 40px;
+            border-top: 7px solid var(--light-gray);
+        }
+
+        .size-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .size-table th {
+            padding: 11px 8px;
+            text-align: center;
+            font-weight: 500;
+            letter-spacing: 1px;
+            background: var(--light-gray);
+            font-family: 'Inter', sans-serif;
+            font-size: 10px;
+            color: #666;
+        }
+
+        .size-table td {
+            padding: 13px 8px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            font-family: 'Inter', sans-serif;
+            color: #444;
+        }
+
+        .size-table tr:last-child td { border-bottom: none; }
+
+        .size-table td:first-child {
+            font-weight: 500;
+            color: var(--black);
+        }
+
+        .size-note {
+            font-size: 11px;
+            color: var(--gray);
+            margin-top: 14px;
+            line-height: 1.7;
+            letter-spacing: 0.2px;
+        }
+
+        /* Review empty */
+        .empty-review {
+            padding: 72px 20px;
+            text-align: center;
+        }
+
+        .empty-review .star {
+            font-size: 28px;
+            opacity: 0.15;
+            margin-bottom: 16px;
+        }
+
+        .empty-review p {
+            font-size: 12px;
+            color: var(--gray);
+            letter-spacing: 0.5px;
+        }
+
+        /* Accordion */
+        .accordion { border-top: 1px solid var(--border); }
+
+        .accordion-item { border-bottom: 1px solid var(--border); }
+
+        .accordion-header {
+            padding: 17px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        .acc-icon {
+            font-size: 18px;
+            color: var(--gray);
+            transition: transform 0.25s;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .accordion-item.open .acc-icon { transform: rotate(45deg); }
+
+        .accordion-content {
+            display: none;
+            padding: 0 0 18px;
+            font-size: 12px;
+            color: #666;
+            line-height: 1.9;
+            letter-spacing: 0.2px;
+        }
+
+        .accordion-item.open .accordion-content { display: block; }
+
+        .shipping-tab-content {
+            padding: 28px 20px 80px;
+        }
+
+        /* ── TOAST ── */
+        .toast {
+            position: fixed;
+            bottom: 88px;
+            left: 50%;
+            transform: translateX(-50%) translateY(10px);
+            background: rgba(20, 20, 20, 0.85);
+            color: var(--white);
+            padding: 11px 22px;
+            border-radius: 40px;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+            opacity: 0;
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 999;
+            white-space: nowrap;
+            backdrop-filter: blur(8px);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ── LANG HELPERS ── */
+        .ko { display: block; }
+        .en { display: none; }
+        span.ko { display: inline; }
+        span.en { display: none; }
+
+        body.lang-en .ko { display: none; }
+        body.lang-en .en { display: block; }
+        body.lang-en span.ko { display: none; }
+        body.lang-en span.en { display: inline; }
+    </style>
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Header -->
+<header class="header">
+    <button class="header-back" onclick="history.back()">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+            <path d="M11 4L6 9L11 14" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+    </button>
+    <div class="header-logo">BRAND NAME</div>
+    <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-ko" onclick="setLang('ko')">KO</button>
+        <span class="lang-sep">|</span>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+</header>
+
+<!-- Image Slider -->
+<div class="slider-container" id="sliderContainer">
+    <div class="slider-track" id="sliderTrack">
+        <div class="slide">
+            <img src="look1.png" alt="LOOK 01" style="width:100%; height:100%; object-fit:cover;">
+            <button class="wishlist-btn" id="wishlistBtn" onclick="toggleWishlist()">♡</button>
+        </div>
+        <div class="slide">
+            <div class="slide-label">
+                <div class="img-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <rect x="2" y="2" width="16" height="16" stroke="#1a1a1a" stroke-width="1"/>
+                        <path d="M2 13L7 8L10 11L13 7L18 13" stroke="#1a1a1a" stroke-width="1"/>
+                    </svg>
+                </div>
+                <span>LOOK 02</span>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-label">
+                <div class="img-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <rect x="2" y="2" width="16" height="16" stroke="#1a1a1a" stroke-width="1"/>
+                        <path d="M2 13L7 8L10 11L13 7L18 13" stroke="#1a1a1a" stroke-width="1"/>
+                    </svg>
+                </div>
+                <span>LOOK 03</span>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-label">
+                <div class="img-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <rect x="2" y="2" width="16" height="16" stroke="#1a1a1a" stroke-width="1"/>
+                        <path d="M2 13L7 8L10 11L13 7L18 13" stroke="#1a1a1a" stroke-width="1"/>
+                    </svg>
+                </div>
+                <span>LOOK 04</span>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-label">
+                <div class="img-icon">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                        <rect x="2" y="2" width="16" height="16" stroke="#1a1a1a" stroke-width="1"/>
+                        <path d="M2 13L7 8L10 11L13 7L18 13" stroke="#1a1a1a" stroke-width="1"/>
+                    </svg>
+                </div>
+                <span>LOOK 05</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="slider-dots" id="sliderDots">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+
+    <div class="slide-counter" id="slideCounter">1 / 5</div>
+</div>
+
+<!-- Product Info -->
+<section class="product-info">
+    <div class="brand-name">Brand Name</div>
+
+    <div class="product-name-ko">
+        <span class="ko">플라워 슬리브 원피스</span>
+        <span class="en">Flower Sleeve Dress</span>
+    </div>
+    <div class="product-name-en">FLOWER SLEEVE DRESS</div>
+
+    <div class="price-row">
+        <span class="price-original">89,000</span>
+        <span class="price-badge">10%</span>
+    </div>
+    <div class="price-main">
+        <span class="ko">79,000원</span>
+        <span class="en">₩79,000</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Color -->
+    <div class="color-section">
+        <div class="option-label">
+            <span class="ko">컬러</span>
+            <span class="en">Color</span>
+        </div>
+        <div class="color-options">
+            <div class="color-option selected" onclick="selectColor(this, 'IVORY')">
+                <div class="color-circle" style="background:#f2ece5; border:1px solid #ddd;"></div>
+                <span class="color-name">IVORY</span>
+            </div>
+            <div class="color-option" onclick="selectColor(this, 'PINK')">
+                <div class="color-circle" style="background:#f0b8c8;"></div>
+                <span class="color-name">PINK</span>
+            </div>
+            <div class="color-option" onclick="selectColor(this, 'BLACK')">
+                <div class="color-circle" style="background:#1a1a1a;"></div>
+                <span class="color-name">BLACK</span>
+            </div>
+            <div class="color-option" onclick="selectColor(this, 'BEIGE')">
+                <div class="color-circle" style="background:#cfc0ac;"></div>
+                <span class="color-name">BEIGE</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Size -->
+    <div class="size-section">
+        <div class="size-label-row">
+            <div class="option-label">
+                <span class="ko">사이즈</span>
+                <span class="en">Size</span>
+            </div>
+            <span class="size-guide-link" onclick="scrollToSizeChart()">
+                <span class="ko">사이즈 가이드 ↓</span>
+                <span class="en">Size Guide ↓</span>
+            </span>
+        </div>
+        <div class="size-options">
+            <button class="size-btn" onclick="selectSize(this)">S</button>
+            <button class="size-btn" onclick="selectSize(this)">M</button>
+            <button class="size-btn" onclick="selectSize(this)">L</button>
+            <button class="size-btn" onclick="selectSize(this)" disabled>
+                <span class="ko">XL<br><span style="font-size:8px;letter-spacing:0;">품절</span></span>
+                <span class="en">XL<br><span style="font-size:8px;letter-spacing:0;">S/O</span></span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Sticky Action Buttons -->
+<div class="action-buttons">
+    <button class="cart-btn" onclick="addToCart()">
+        <span class="ko">장바구니</span>
+        <span class="en">CART</span>
+    </button>
+    <button class="buy-btn" onclick="buyNow()">
+        <span class="ko">바로 구매</span>
+        <span class="en">BUY NOW</span>
+    </button>
+</div>
+
+<!-- Detail Section -->
+<div class="detail-section">
+
+    <!-- Tabs -->
+    <div class="detail-tabs">
+        <div class="detail-tab active" onclick="switchTab(this, 'detail')">
+            <span class="ko">상세정보</span>
+            <span class="en">Detail</span>
+        </div>
+        <div class="detail-tab" onclick="switchTab(this, 'review')">
+            <span class="ko">리뷰</span>
+            <span class="en">Review</span>
+        </div>
+        <div class="detail-tab" onclick="switchTab(this, 'shipping')">
+            <span class="ko">배송/교환</span>
+            <span class="en">Shipping</span>
+        </div>
+    </div>
+
+    <!-- Detail Tab -->
+    <div id="tab-detail">
+        <!-- Detail Images -->
+        <div class="detail-images">
+            <div class="detail-image-item">
+                <div class="detail-placeholder">
+                    <div class="d-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="16" height="16" stroke="rgba(0,0,0,0.2)" stroke-width="1"/><path d="M1 12L5.5 7.5L8.5 10.5L11.5 6.5L17 12" stroke="rgba(0,0,0,0.2)" stroke-width="1"/></svg></div>
+                    <span>DETAIL 01</span>
+                </div>
+            </div>
+            <div class="detail-image-item">
+                <div class="detail-placeholder">
+                    <div class="d-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="16" height="16" stroke="rgba(0,0,0,0.2)" stroke-width="1"/><path d="M1 12L5.5 7.5L8.5 10.5L11.5 6.5L17 12" stroke="rgba(0,0,0,0.2)" stroke-width="1"/></svg></div>
+                    <span>DETAIL 02</span>
+                </div>
+            </div>
+            <div class="detail-image-item">
+                <div class="detail-placeholder">
+                    <div class="d-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="16" height="16" stroke="rgba(0,0,0,0.2)" stroke-width="1"/><path d="M1 12L5.5 7.5L8.5 10.5L11.5 6.5L17 12" stroke="rgba(0,0,0,0.2)" stroke-width="1"/></svg></div>
+                    <span>DETAIL 03</span>
+                </div>
+            </div>
+            <div class="detail-image-item">
+                <div class="detail-placeholder">
+                    <div class="d-icon"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="16" height="16" stroke="rgba(0,0,0,0.2)" stroke-width="1"/><path d="M1 12L5.5 7.5L8.5 10.5L11.5 6.5L17 12" stroke="rgba(0,0,0,0.2)" stroke-width="1"/></svg></div>
+                    <span>DETAIL 04</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="product-desc">
+            <div class="section-label">
+                <span class="ko">제품 설명</span>
+                <span class="en">Description</span>
+            </div>
+            <div class="desc-text">
+                <span class="ko">
+                    플라워 패턴이 은은하게 들어간 슬리브 원피스입니다.<br><br>
+                    데일리로 입기 좋은 편안한 핏과 소재로 제작되었으며, 포멀한 자리부터 캐주얼한 데이트룩까지 다양하게 활용 가능합니다.<br><br>
+                    허리 라인을 살려주는 A라인 실루엣으로 여성스러운 무드를 연출해 보세요.
+                </span>
+                <span class="en">
+                    A sleeve dress with a subtle floral pattern.<br><br>
+                    Made with comfortable fit and fabric for everyday wear — versatile from formal occasions to casual date looks.<br><br>
+                    The A-line silhouette accentuates the waist for a feminine mood.
+                </span>
+            </div>
+        </div>
+
+        <!-- Product Spec Table -->
+        <div style="padding: 0 20px 32px;">
+            <div class="section-label">
+                <span class="ko">제품 정보</span>
+                <span class="en">Product Info</span>
+            </div>
+            <table class="info-table">
+                <tr>
+                    <td><span class="ko">소재</span><span class="en">Material</span></td>
+                    <td><span class="ko">폴리에스터 100%</span><span class="en">Polyester 100%</span></td>
+                </tr>
+                <tr>
+                    <td><span class="ko">두께감</span><span class="en">Thickness</span></td>
+                    <td><span class="ko">보통</span><span class="en">Medium</span></td>
+                </tr>
+                <tr>
+                    <td><span class="ko">안감</span><span class="en">Lining</span></td>
+                    <td><span class="ko">있음</span><span class="en">Yes</span></td>
+                </tr>
+                <tr>
+                    <td><span class="ko">신축성</span><span class="en">Stretch</span></td>
+                    <td><span class="ko">없음</span><span class="en">None</span></td>
+                </tr>
+                <tr>
+                    <td><span class="ko">세탁</span><span class="en">Care</span></td>
+                    <td><span class="ko">드라이클리닝 권장</span><span class="en">Dry clean only</span></td>
+                </tr>
+                <tr>
+                    <td><span class="ko">원산지</span><span class="en">Origin</span></td>
+                    <td><span class="ko">국내 제조</span><span class="en">Made in Korea</span></td>
+                </tr>
+                <tr>
+                    <td><span class="ko">모델 정보</span><span class="en">Model</span></td>
+                    <td><span class="ko">165cm / M 착용</span><span class="en">165cm / wearing M</span></td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Size Chart -->
+        <div class="size-chart-section" id="sizeChart">
+            <div class="section-label">
+                <span class="ko">사이즈 가이드</span>
+                <span class="en">Size Guide</span>
+            </div>
+            <table class="size-table">
+                <thead>
+                    <tr>
+                        <th><span class="ko">사이즈</span><span class="en">SIZE</span></th>
+                        <th><span class="ko">총장</span><span class="en">LENGTH</span></th>
+                        <th><span class="ko">어깨</span><span class="en">SHOULDER</span></th>
+                        <th><span class="ko">가슴</span><span class="en">CHEST</span></th>
+                        <th><span class="ko">허리</span><span class="en">WAIST</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>S</td><td>95</td><td>35</td><td>82</td><td>66</td>
+                    </tr>
+                    <tr>
+                        <td>M</td><td>96</td><td>36</td><td>86</td><td>70</td>
+                    </tr>
+                    <tr>
+                        <td>L</td><td>97</td><td>37</td><td>90</td><td>74</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="size-note">
+                <span class="ko">* 단위: cm / 측정 방법에 따라 1~2cm 오차가 발생할 수 있습니다.</span>
+                <span class="en">* Unit: cm / Measurements may vary by 1–2cm depending on method.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Tab -->
+    <div id="tab-review" style="display:none;">
+        <div class="empty-review">
+            <div class="star">✦</div>
+            <p>
+                <span class="ko">아직 등록된 리뷰가 없습니다</span>
+                <span class="en">No reviews yet</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- Shipping Tab -->
+    <div id="tab-shipping" style="display:none;">
+        <div class="shipping-tab-content">
+            <div class="accordion">
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span><span class="ko">배송 안내</span><span class="en">Shipping Info</span></span>
+                        <span class="acc-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <span class="ko">· 배송 방법: 택배<br>· 배송 기간: 결제 완료 후 1~3 영업일<br>· 배송비: 3,000원 (50,000원 이상 무료)<br>· 도서 산간 지역 추가 배송비 발생 가능</span>
+                        <span class="en">· Method: Courier<br>· Delivery: 1–3 business days<br>· Fee: ₩3,000 (Free over ₩50,000)<br>· Additional fees for remote areas</span>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span><span class="ko">교환 / 반품 안내</span><span class="en">Exchange / Return</span></span>
+                        <span class="acc-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <span class="ko">· 신청 기간: 수령 후 7일 이내<br>· 고객 변심: 왕복 배송비 고객 부담<br>· 불량품: 배송비 무료<br>· 세탁 후 / 태그 제거 후 교환·반품 불가</span>
+                        <span class="en">· Within 7 days of receipt<br>· Change of mind: Customer pays shipping<br>· Defective items: Free<br>· No returns after washing or tag removal</span>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span><span class="ko">취소 안내</span><span class="en">Cancellation</span></span>
+                        <span class="acc-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <span class="ko">· 주문 후 24시간 이내 취소 가능<br>· 배송 준비 중인 경우 취소 불가</span>
+                        <span class="en">· Cancellable within 24 hours of order<br>· Cannot cancel if shipping is in progress</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /detail-section -->
+
+<script>
+    // ── SLIDER ──
+    const track     = document.getElementById('sliderTrack');
+    const dotsEl    = document.querySelectorAll('.dot');
+    const counterEl = document.getElementById('slideCounter');
+    const sliderEl  = document.getElementById('sliderContainer');
+    const TOTAL     = 5;
+    let current = 0;
+    let startX  = 0;
+    let dragging = false;
+    let moved = false;
+
+    function goTo(i) {
+        current = Math.max(0, Math.min(i, TOTAL - 1));
+        track.style.transform = `translateX(-${current * 100}%)`;
+        dotsEl.forEach((d, idx) => d.classList.toggle('active', idx === current));
+        counterEl.textContent = `${current + 1} / ${TOTAL}`;
+    }
+
+    // Touch
+    sliderEl.addEventListener('touchstart', e => {
+        startX = e.touches[0].clientX;
+        dragging = true;
+        moved = false;
+        track.style.transition = 'none';
+    }, { passive: true });
+
+    sliderEl.addEventListener('touchmove', e => {
+        if (!dragging) return;
+        moved = true;
+        const pct = ((e.touches[0].clientX - startX) / sliderEl.offsetWidth) * 100;
+        track.style.transform = `translateX(${-current * 100 + pct}%)`;
+    }, { passive: true });
+
+    sliderEl.addEventListener('touchend', e => {
+        if (!dragging) return;
+        dragging = false;
+        track.style.transition = 'transform 0.38s cubic-bezier(0.25,0.46,0.45,0.94)';
+        const diff = e.changedTouches[0].clientX - startX;
+        if (diff < -48)      goTo(current + 1);
+        else if (diff > 48)  goTo(current - 1);
+        else                 goTo(current);
+    });
+
+    // Mouse drag (desktop)
+    sliderEl.addEventListener('mousedown', e => {
+        startX = e.clientX;
+        dragging = true;
+        moved = false;
+        track.style.transition = 'none';
+        e.preventDefault();
+    });
+
+    document.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        moved = true;
+        const pct = ((e.clientX - startX) / sliderEl.offsetWidth) * 100;
+        track.style.transform = `translateX(${-current * 100 + pct}%)`;
+    });
+
+    document.addEventListener('mouseup', e => {
+        if (!dragging) return;
+        dragging = false;
+        track.style.transition = 'transform 0.38s cubic-bezier(0.25,0.46,0.45,0.94)';
+        const diff = e.clientX - startX;
+        if (diff < -48)      goTo(current + 1);
+        else if (diff > 48)  goTo(current - 1);
+        else                 goTo(current);
+    });
+
+    // ── COLOR ──
+    function selectColor(el, name) {
+        document.querySelectorAll('.color-option').forEach(c => c.classList.remove('selected'));
+        el.classList.add('selected');
+        const isEn = document.body.classList.contains('lang-en');
+        showToast((isEn ? 'Color: ' : '컬러: ') + name);
+    }
+
+    // ── SIZE ──
+    function selectSize(el) {
+        if (el.disabled) return;
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    // ── SCROLL TO SIZE CHART ──
+    function scrollToSizeChart() {
+        document.getElementById('sizeChart').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── CART / BUY ──
+    function addToCart() {
+        const isEn = document.body.classList.contains('lang-en');
+        if (!document.querySelector('.size-btn.selected')) {
+            showToast(isEn ? 'Please select a size' : '사이즈를 선택해주세요');
+            return;
+        }
+        showToast(isEn ? 'Added to cart' : '장바구니에 담겼습니다');
+    }
+
+    function buyNow() {
+        const isEn = document.body.classList.contains('lang-en');
+        if (!document.querySelector('.size-btn.selected')) {
+            showToast(isEn ? 'Please select a size' : '사이즈를 선택해주세요');
+            return;
+        }
+        showToast(isEn ? 'Proceeding to checkout...' : '결제 페이지로 이동합니다');
+    }
+
+    // ── WISHLIST ──
+    let wishlisted = false;
+    function toggleWishlist() {
+        wishlisted = !wishlisted;
+        const btn = document.getElementById('wishlistBtn');
+        btn.textContent = wishlisted ? '♥' : '♡';
+        btn.classList.toggle('liked', wishlisted);
+        const isEn = document.body.classList.contains('lang-en');
+        showToast(wishlisted
+            ? (isEn ? 'Saved to wishlist' : '위시리스트에 추가되었습니다')
+            : (isEn ? 'Removed from wishlist' : '위시리스트에서 제거되었습니다'));
+    }
+
+    // ── TABS ──
+    function switchTab(el, name) {
+        document.querySelectorAll('.detail-tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('tab-detail').style.display   = name === 'detail'   ? 'block' : 'none';
+        document.getElementById('tab-review').style.display   = name === 'review'   ? 'block' : 'none';
+        document.getElementById('tab-shipping').style.display = name === 'shipping' ? 'block' : 'none';
+    }
+
+    // ── ACCORDION ──
+    function toggleAccordion(header) {
+        header.parentElement.classList.toggle('open');
+    }
+
+    // ── LANGUAGE ──
+    function setLang(lang) {
+        document.body.classList.toggle('lang-en', lang === 'en');
+        document.getElementById('btn-ko').classList.toggle('active', lang === 'ko');
+        document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    }
+
+    // ── TOAST ──
+    let toastTimer;
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+</script>
+</body>
+</html>
